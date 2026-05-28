@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calc Suite Pro</title>
+  <link rel="stylesheet" href="index.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <p class="app-title">Calc Suite Pro</p>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('calc')">Calc</button>
+    <button class="tab" onclick="switchTab('history')">History</button>
+    <button class="tab" onclick="switchTab('currency')">Currency</button>
+    <button class="tab" onclick="switchTab('tip')">Tip</button>
+  </div>
+
+  <!-- CALCULATOR PANEL -->
+  <div class="panel active" id="panel-calc">
+    <div class="calc-wrap">
+      <div class="display-area">
+        <div class="mem-indicator" id="memInd">M</div>
+        <div class="expr" id="expr"></div>
+        <div class="display-val" id="disp">0</div>
+      </div>
+      <div class="sci-row">
+        <button class="btn sci" onclick="sciOp('sin')">sin</button>
+        <button class="btn sci" onclick="sciOp('cos')">cos</button>
+        <button class="btn sci" onclick="sciOp('tan')">tan</button>
+        <button class="btn sci" onclick="sciOp('sqrt')">√</button>
+        <button class="btn sci" onclick="sciOp('log')">log</button>
+        <button class="btn sci" onclick="sciOp('ln')">ln</button>
+        <button class="btn sci" onclick="appendCalc('**2')">x²</button>
+        <button class="btn sci" onclick="appendCalc('**')">xⁿ</button>
+      </div>
+      <div class="keypad">
+        <button class="btn func" onclick="memOp('MS')">MS</button>
+        <button class="btn func" onclick="memOp('MR')">MR</button>
+        <button class="btn func" onclick="memOp('MC')">MC</button>
+        <button class="btn func" onclick="toggleSign()">+/−</button>
+        <button class="btn clear" onclick="clearCalc()">AC</button>
+        <button class="btn clear" onclick="backspace()">⌫</button>
+        <button class="btn op" onclick="appendCalc('%')">%</button>
+        <button class="btn op" onclick="appendCalc('/')">÷</button>
+        <button class="btn" onclick="appendCalc('7')">7</button>
+        <button class="btn" onclick="appendCalc('8')">8</button>
+        <button class="btn" onclick="appendCalc('9')">9</button>
+        <button class="btn op" onclick="appendCalc('*')">×</button>
+        <button class="btn" onclick="appendCalc('4')">4</button>
+        <button class="btn" onclick="appendCalc('5')">5</button>
+        <button class="btn" onclick="appendCalc('6')">6</button>
+        <button class="btn op" onclick="appendCalc('-')">−</button>
+        <button class="btn" onclick="appendCalc('1')">1</button>
+        <button class="btn" onclick="appendCalc('2')">2</button>
+        <button class="btn" onclick="appendCalc('3')">3</button>
+        <button class="btn op" onclick="appendCalc('+')">+</button>
+        <button class="btn zero" onclick="appendCalc('0')">0</button>
+        <button class="btn" onclick="appendCalc('.')">.</button>
+        <button class="btn eq" onclick="calculate()">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY PANEL -->
+  <div class="panel" id="panel-history">
+    <div class="history-panel">
+      <div class="hist-header">
+        <h3>History</h3>
+        <button class="clear-hist" onclick="clearHistory()">Clear all</button>
+      </div>
+      <div class="hist-list" id="histList">
+        <div class="hist-empty" id="histEmpty">No calculations yet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CURRENCY PANEL -->
+  <div class="panel" id="panel-currency">
+    <div class="conv-wrap">
+      <div class="conv-title-row">
+        <span class="conv-title-label">EXCHANGE RATES</span>
+        <span class="rate-badge">● Live rates</span>
+      </div>
+      <div class="conv-field">
+        <div class="conv-label">From</div>
+        <div class="conv-row">
+          <input class="conv-input" id="fromAmt" type="number" value="1" oninput="convertCurrency()">
+          <select class="conv-select" id="fromCur" onchange="convertCurrency()">
+            <option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option>
+            <option value="JPY">JPY</option><option value="PKR">PKR</option><option value="AED">AED</option>
+            <option value="CAD">CAD</option><option value="AUD">AUD</option><option value="CHF">CHF</option>
+            <option value="CNY">CNY</option><option value="INR">INR</option><option value="SAR">SAR</option>
+          </select>
+        </div>
+      </div>
+      <button class="swap-btn" onclick="swapCurrency()" title="Swap">⇅</button>
+      <div class="conv-field">
+        <div class="conv-label">To</div>
+        <div class="conv-row">
+          <input class="conv-input" id="toAmt" type="number" readonly>
+          <select class="conv-select" id="toCur" onchange="convertCurrency()">
+            <option value="PKR" selected>PKR</option><option value="USD">USD</option><option value="EUR">EUR</option>
+            <option value="GBP">GBP</option><option value="JPY">JPY</option><option value="AED">AED</option>
+            <option value="CAD">CAD</option><option value="AUD">AUD</option><option value="CHF">CHF</option>
+            <option value="CNY">CNY</option><option value="INR">INR</option><option value="SAR">SAR</option>
+          </select>
+        </div>
+      </div>
+      <div class="quick-rates" id="quickRates"></div>
+    </div>
+  </div>
+
+  <!-- TIP PANEL -->
+  <div class="panel" id="panel-tip">
+    <div class="tip-wrap">
+      <div class="tip-field">
+        <div class="tip-label">Bill Amount ($)</div>
+        <input class="tip-input" id="billAmt" type="number" placeholder="0.00" oninput="calcTip()">
+      </div>
+      <div class="tip-field">
+        <div class="tip-label">Tip %</div>
+        <div class="tip-pcts">
+          <button class="tip-pct" onclick="setTip(10, this)">10%</button>
+          <button class="tip-pct sel" onclick="setTip(15, this)">15%</button>
+          <button class="tip-pct" onclick="setTip(18, this)">18%</button>
+          <button class="tip-pct" onclick="setTip(20, this)">20%</button>
+          <button class="tip-pct" onclick="setTip(25, this)">25%</button>
+          <button class="tip-pct" onclick="setTip('custom', this)">Custom</button>
+        </div>
+        <input class="tip-input" id="customTip" type="number" placeholder="Custom %" style="display:none;margin-top:10px;font-size:1.2rem" oninput="calcTip()">
+      </div>
+      <div class="tip-field" style="border:none;background:none;padding:0">
+        <div class="tip-label">Split between</div>
+        <div class="people-row">
+          <button class="people-btn" onclick="changePeople(-1)">−</button>
+          <span class="people-count" id="pplCount">1</span>
+          <button class="people-btn" onclick="changePeople(1)">+</button>
+          <span class="people-text">people</span>
+        </div>
+      </div>
+      <div class="tip-results">
+        <div class="tip-res-card">
+          <div class="tip-res-label">Tip</div>
+          <div class="tip-res-val" id="tipAmt">$0.00</div>
+        </div>
+        <div class="tip-res-card">
+          <div class="tip-res-label">Total</div>
+          <div class="tip-res-val" id="totalAmt">$0.00</div>
+        </div>
+        <div class="tip-res-card tip-res-wide">
+          <div class="tip-res-label">Per person</div>
+          <div class="tip-res-val tip-res-lg" id="perPerson">$0.00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+</html>
